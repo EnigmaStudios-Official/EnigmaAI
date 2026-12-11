@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0b0d" />
+    <meta name="description" content="EnigmaAI: una nueva perspectiva para cada idea." />
+    <title>EnigmaAI — Una nueva perspectiva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Barra lateral">
+        <div class="sidebar-top">
+          <a class="brand" href="/" aria-label="EnigmaAI, inicio">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="brand-name">enigma<span>ai</span></span>
+          </a>
+          <button class="icon-button sidebar-toggle" id="close-sidebar" type="button" aria-label="Cerrar menú">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+          </button>
+        </div>
+
+        <button class="new-chat-button" id="new-chat" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <span>Nueva conversación</span>
+          <span class="new-chat-shortcut">⌘ K</span>
+        </button>
+
+        <div class="history-heading"><span>Recientes</span><span class="history-count" id="history-count">0</span></div>
+        <nav class="history-list" id="history-list" aria-label="Conversaciones recientes"></nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-note">
+            <span class="note-icon" aria-hidden="true">✳</span>
+            <p>Las buenas ideas<br /><strong>empiezan con una pregunta.</strong></p>
+          </div>
+          <div class="profile-row">
+            <div class="profile-avatar">E</div>
+            <div class="profile-copy"><span>Tu espacio</span><small>Plan personal</small></div>
+            <span class="profile-status" aria-label="En línea"></span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="icon-button open-sidebar" id="open-sidebar" type="button" aria-label="Abrir menú">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+            <div class="mobile-brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>enigma<span>ai</span></span></div>
+            <div class="model-pill"><span class="model-indicator"></span><span>Enigma <span class="model-light">Inteligencia</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg></div>
+          </div>
+          <div class="topbar-right"><span class="powered-label"><span class="powered-dot"></span> Powered by Groq</span><button class="share-button" id="share-chat" type="button" aria-label="Copiar conversación" title="Copiar conversación"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg><span>Compartir</span></button></div>
+        </header>
+
+        <section class="workspace" aria-live="polite">
+          <div class="welcome" id="welcome">
+            <div class="welcome-orbit" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit orbit-three"></span><div class="orbit-core"><span class="brand-mark"><span></span><span></span><span></span></span></div><span class="orbit-spark spark-one"></span><span class="orbit-spark spark-two"></span></div>
+            <p class="eyebrow"><span></span> TU ESPACIO DE IDEAS</p>
+            <h1>¿Qué tienes<br />en <span>mente?</span></h1>
+            <p class="welcome-description">Explora una idea, resuelve una duda o empieza<br class="desktop-break" /> algo que todavía no existe.</p>
+            <div class="suggestions" aria-label="Ideas para empezar">
+              <button class="suggestion-card" type="button" data-prompt="Ayúdame a convertir una idea en un plan de acción">
+                <span class="suggestion-icon idea-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M8.2 14.5A7 7 0 1 1 15.8 14.5c-.9.7-1.3 1.5-1.5 2.5h-4.6c-.2-1-.6-1.8-1.5-2.5Z" /></svg></span>
+                <span><strong>Desarrolla una idea</strong><small>De la inspiración a la acción</small></span><span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Explícame un tema complejo de forma sencilla y con un ejemplo">
+                <span class="suggestion-icon learn-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z" /><path d="M6.5 10.1v5.2c3.4 2.5 7.6 2.5 11 0v-5.2M21.5 8v7" /></svg></span>
+                <span><strong>Aprende algo nuevo</strong><small>Claro, directo y a tu ritmo</small></span><span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Escribe un texto creativo e inesperado sobre el futuro">
+                <span class="suggestion-icon create-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z" /><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" /></svg></span>
+                <span><strong>Crea sin límites</strong><small>Encuentra una nueva perspectiva</small></span><span class="suggestion-arrow">↗</span>
+              </button>
+            </div>
+          </div>
+          <div class="messages" id="messages" aria-label="Mensajes de la conversación"></div>
+          <div class="composer-area">
+            <form class="composer" id="chat-form">
+              <label class="visually-hidden" for="prompt-input">Escribe tu mensaje</label>
+              <textarea id="prompt-input" rows="1" placeholder="Pregúntale lo que quieras…" maxlength="12000" required></textarea>
+              <div class="composer-footer"><span class="composer-hint"><span class="hint-spark">✳</span> La curiosidad te lleva más lejos.</span><div class="composer-actions"><span class="char-count" id="char-count"></span><button class="send-button" id="send-button" type="submit" aria-label="Enviar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button></div></div>
+            </form>
+            <p class="disclaimer">EnigmaAI puede cometer errores. Considera verificar la información importante.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
