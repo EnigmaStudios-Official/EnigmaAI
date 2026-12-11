@@ -3,6 +3,7 @@ const { test } = require("node:test");
 const authHandler = require("../api/auth");
 const conversationsHandler = require("../api/conversations");
 const memoryHandler = require("../api/memory");
+const { getConfig } = require("../supabase");
 
 function createResponse() {
   return {
@@ -21,6 +22,29 @@ function createResponse() {
     },
   };
 }
+
+test("Supabase config accepts the publishable key environment variable", () => {
+  const previousUrl = process.env.SUPABASE_URL;
+  const previousAnonKey = process.env.SUPABASE_ANON_KEY;
+  const previousPublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+  process.env.SUPABASE_URL = "https://example.supabase.co";
+  delete process.env.SUPABASE_ANON_KEY;
+  process.env.SUPABASE_PUBLISHABLE_KEY = "publishable-test-key";
+
+  try {
+    assert.deepEqual(getConfig(), {
+      url: "https://example.supabase.co",
+      anonKey: "publishable-test-key",
+    });
+  } finally {
+    if (previousUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = previousUrl;
+    if (previousAnonKey === undefined) delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = previousAnonKey;
+    if (previousPublishableKey === undefined) delete process.env.SUPABASE_PUBLISHABLE_KEY;
+    else process.env.SUPABASE_PUBLISHABLE_KEY = previousPublishableKey;
+  }
+});
 
 test("login creates secure HttpOnly cookies without returning tokens to the browser", async () => {
   const previousUrl = process.env.SUPABASE_URL;

@@ -3,7 +3,7 @@ const REFRESH_COOKIE = "enigma_refresh";
 
 function getConfig() {
   const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const anonKey = process.env.SUPABASE_ANON_KEY;
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !anonKey) throw new Error("Supabase no está configurado.");
   return { url, anonKey };
 }
@@ -73,7 +73,7 @@ async function requireAccount(req, res) {
   try {
     config = getConfig();
   } catch {
-    res.status(503).json({ error: "Las cuentas aún no están configuradas. Añade SUPABASE_URL y SUPABASE_ANON_KEY." });
+    res.status(503).json({ error: "Las cuentas aún no están configuradas. Añade SUPABASE_URL y SUPABASE_ANON_KEY o SUPABASE_PUBLISHABLE_KEY." });
     return null;
   }
 

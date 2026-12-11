@@ -72,7 +72,7 @@ module.exports = async function handler(req, res) {
   try {
     config = getConfig();
   } catch {
-    return res.status(503).json({ error: "Las cuentas aún no están configuradas. Añade SUPABASE_URL y SUPABASE_ANON_KEY." });
+    return res.status(503).json({ error: "Las cuentas aún no están configuradas. Añade SUPABASE_URL y SUPABASE_ANON_KEY o SUPABASE_PUBLISHABLE_KEY." });
   }
 
   try {
