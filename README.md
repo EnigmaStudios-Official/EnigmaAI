@@ -1,17 +1,23 @@
 # EnigmaAI
 
-Una interfaz de conversación en español, con tema oscuro y acentos rojos, conectada a Groq. Está construida con HTML, CSS y JavaScript sin proceso de compilación; `/api/chat` se ejecuta como una función serverless de Vercel.
+Una interfaz de conversación en español, con tema oscuro y acentos rojos, conectada a Groq. Incluye cuentas, conversaciones por usuario y memoria persistente. Está construida con HTML, CSS y JavaScript sin proceso de compilación; las rutas de `api/` se ejecutan como funciones serverless de Vercel.
 
 ## Despliegue en Vercel
 
-1. Importa este proyecto en Vercel.
-2. En **Settings → Environment Variables**, añade `GROQ_API_KEY` con tu clave de Groq. La clave se utiliza únicamente en el servidor y no debe llevar el prefijo `NEXT_PUBLIC_` ni incluirse en el código del navegador.
-3. Opcionalmente, configura `GROQ_MODEL` para elegir otro modelo disponible en tu cuenta. El modelo predeterminado es `openai/gpt-oss-120b`.
-4. Despliega el proyecto.
+1. Crea un proyecto en Supabase y ejecuta [`supabase/schema.sql`](supabase/schema.sql) desde **SQL Editor**.
+2. En Supabase, habilita el proveedor de correo y contraseña en **Authentication → Providers → Email** y establece la URL de producción de Vercel como **Site URL** en **Authentication → URL Configuration**. Si la confirmación de correo está activa, los usuarios deberán confirmar su dirección antes de iniciar sesión.
+3. Importa este proyecto en Vercel. En **Settings → Environment Variables**, añade:
+   - `SUPABASE_URL` — **Project URL** de Supabase.
+   - `SUPABASE_ANON_KEY` — clave pública `anon`/publishable del proyecto. No uses `service_role`.
+   - `GROQ_API_KEY` — clave de Groq, utilizada solo en el servidor.
+   - `GROQ_MODEL` — opcional; modelo predeterminado `openai/gpt-oss-120b`.
+4. Añade las variables a cada entorno de Vercel que corresponda y despliega. No pongas prefijos `NEXT_PUBLIC_` a las claves ni las incluyas en el código del navegador.
+
+Los tokens de sesión se guardan en cookies `HttpOnly`; Postgres aplica Row Level Security para que cada cuenta solo pueda acceder a sus conversaciones y memoria. La memoria se edita desde el perfil y se añade al contexto de las consultas enviadas a Groq. Se conservan las últimas 100 intervenciones de cada conversación.
 
 ## Desarrollo local
 
-Usa `vercel dev` para probar también la función `/api/chat` en local y configura `GROQ_API_KEY` en el entorno local de Vercel. No publiques la clave ni la guardes en el repositorio.
+Usa `vercel dev` y configura `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `GROQ_API_KEY` en el entorno local de Vercel. No publiques estas claves ni las guardes en el repositorio.
 
 ## Pruebas
 

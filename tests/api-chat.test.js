@@ -21,7 +21,11 @@ function createResponse() {
 }
 
 function request(messages, method = "POST") {
-  return { method, body: { messages } };
+  return {
+    method,
+    body: { messages },
+    headers: { cookie: "enigma_access=access-secret; enigma_refresh=refresh-secret" },
+  };
 }
 
 test("rejects methods other than POST", async () => {
@@ -49,14 +53,50 @@ test("returns a setup error when GROQ_API_KEY is missing", async () => {
   }
 });
 
+test("rejects chat requests without a verified account session", async () => {
+  const previousKey = process.env.GROQ_API_KEY;
+  const previousSupabaseUrl = process.env.SUPABASE_URL;
+  const previousSupabaseKey = process.env.SUPABASE_ANON_KEY;
+  const previousFetch = global.fetch;
+  process.env.GROQ_API_KEY = "test-secret";
+  process.env.SUPABASE_URL = "https://example.supabase.co";
+  process.env.SUPABASE_ANON_KEY = "public-test-key";
+  global.fetch = () => assert.fail("unauthenticated chat must not reach an upstream service");
+
+  try {
+    const response = createResponse();
+    await handler({ ...request([{ role: "user", content: "Hola" }]), headers: {} }, response);
+    assert.equal(response.statusCode, 401);
+    assert.match(response.body.error, /sesión/i);
+  } finally {
+    if (previousKey === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = previousKey;
+    if (previousSupabaseUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = previousSupabaseUrl;
+    if (previousSupabaseKey === undefined) delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = previousSupabaseKey;
+    global.fetch = previousFetch;
+  }
+});
+
 test("sends validated messages to Groq and returns the assistant reply", async () => {
   const previousKey = process.env.GROQ_API_KEY;
   const previousModel = process.env.GROQ_MODEL;
+  const previousSupabaseUrl = process.env.SUPABASE_URL;
+  const previousSupabaseKey = process.env.SUPABASE_ANON_KEY;
   const previousFetch = global.fetch;
   process.env.GROQ_API_KEY = "test-secret";
   process.env.GROQ_MODEL = "test-model";
+  process.env.SUPABASE_URL = "https://example.supabase.co";
+  process.env.SUPABASE_ANON_KEY = "public-test-key";
   let requestOptions;
   global.fetch = async (url, options) => {
+    if (url.endsWith("/auth/v1/user")) {
+      return { ok: true, json: async () => ({ id: "user-1", email: "test@example.com" }) };
+    }
+    if (url.includes("/rest/v1/account_memory")) {
+      return { ok: true, json: async () => [{ content: "Prefiere respuestas breves." }] };
+    }
     requestOptions = { url, ...options };
     return {
       ok: true,
@@ -74,12 +114,17 @@ test("sends validated messages to Groq and returns the assistant reply", async (
     const payload = JSON.parse(requestOptions.body);
     assert.equal(payload.model, "test-model");
     assert.equal(payload.messages[0].role, "system");
+    assert.match(payload.messages[0].content, /Prefiere respuestas breves/);
     assert.deepEqual(payload.messages[1], { role: "user", content: "Hola" });
   } finally {
     if (previousKey === undefined) delete process.env.GROQ_API_KEY;
     else process.env.GROQ_API_KEY = previousKey;
     if (previousModel === undefined) delete process.env.GROQ_MODEL;
     else process.env.GROQ_MODEL = previousModel;
+    if (previousSupabaseUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = previousSupabaseUrl;
+    if (previousSupabaseKey === undefined) delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = previousSupabaseKey;
     global.fetch = previousFetch;
   }
 });
@@ -107,9 +152,19 @@ test("rejects malformed or oversized conversation history", async () => {
 
 test("converts Groq API failures to a safe error response", async () => {
   const previousKey = process.env.GROQ_API_KEY;
+  const previousSupabaseUrl = process.env.SUPABASE_URL;
+  const previousSupabaseKey = process.env.SUPABASE_ANON_KEY;
   const previousFetch = global.fetch;
   process.env.GROQ_API_KEY = "test-secret";
-  global.fetch = async () => ({ ok: false, status: 429 });
+  process.env.SUPABASE_URL = "https://example.supabase.co";
+  process.env.SUPABASE_ANON_KEY = "public-test-key";
+  global.fetch = async (url) => {
+    if (url.endsWith("/auth/v1/user")) {
+      return { ok: true, json: async () => ({ id: "user-1", email: "test@example.com" }) };
+    }
+    if (url.includes("/rest/v1/account_memory")) return { ok: true, json: async () => [] };
+    return { ok: false, status: 429 };
+  };
 
   try {
     const response = createResponse();
@@ -119,6 +174,10 @@ test("converts Groq API failures to a safe error response", async () => {
   } finally {
     if (previousKey === undefined) delete process.env.GROQ_API_KEY;
     else process.env.GROQ_API_KEY = previousKey;
+    if (previousSupabaseUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = previousSupabaseUrl;
+    if (previousSupabaseKey === undefined) delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = previousSupabaseKey;
     global.fetch = previousFetch;
   }
 });

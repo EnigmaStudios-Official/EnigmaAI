@@ -39,11 +39,11 @@
             <span class="note-icon" aria-hidden="true">✳</span>
             <p>Las buenas ideas<br /><strong>empiezan con una pregunta.</strong></p>
           </div>
-          <div class="profile-row">
+          <button class="profile-row" id="account-button" type="button" aria-label="Abrir cuenta">
             <div class="profile-avatar">E</div>
-            <div class="profile-copy"><span>Tu espacio</span><small>Plan personal</small></div>
-            <span class="profile-status" aria-label="En línea"></span>
-          </div>
+            <div class="profile-copy"><span id="profile-name">Iniciar sesión</span><small id="profile-detail">Cuenta personal</small></div>
+            <span class="profile-status" aria-label="Cuenta"></span>
+          </button>
         </div>
       </aside>
 
@@ -93,6 +93,38 @@
           </div>
         </section>
       </main>
+    </div>
+    <div class="account-backdrop" id="account-modal" hidden>
+      <section class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="account-title">
+        <button class="icon-button account-close" id="close-account" type="button" aria-label="Cerrar cuenta">×</button>
+        <div class="account-brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>enigma<span>ai</span></span></div>
+        <div id="auth-panel">
+          <h2 id="account-title">Tu espacio personal</h2>
+          <p class="account-description">Inicia sesión o crea una cuenta para guardar tus conversaciones y memoria.</p>
+          <form id="account-form" class="account-form">
+            <label for="account-email">Correo electrónico</label>
+            <input id="account-email" type="email" autocomplete="email" maxlength="254" required />
+            <label for="account-password">Contraseña</label>
+            <input id="account-password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required />
+            <button class="account-submit" id="account-submit" type="submit">Iniciar sesión</button>
+          </form>
+          <button class="account-switch" id="account-switch" type="button">¿No tienes cuenta? Crear una</button>
+          <p class="account-message" id="account-message" role="status" aria-live="polite"></p>
+        </div>
+        <div id="account-settings" hidden>
+          <h2 id="account-title-signed">Tu cuenta</h2>
+          <p class="account-description" id="account-email-label"></p>
+          <form id="memory-form" class="account-form">
+            <label for="memory-input">Memoria de EnigmaAI</label>
+            <p class="memory-description">Añade preferencias o datos que quieras que EnigmaAI recuerde en futuras conversaciones.</p>
+            <textarea id="memory-input" rows="5" maxlength="3000" placeholder="Por ejemplo: prefiero respuestas concisas y trabajo en diseño..."></textarea>
+            <span class="memory-count" id="memory-count">0/3000</span>
+            <button class="account-submit" id="memory-submit" type="submit">Guardar memoria</button>
+          </form>
+          <p class="account-message" id="memory-message" role="status" aria-live="polite"></p>
+          <button class="account-switch signout-button" id="signout-button" type="button">Cerrar sesión</button>
+        </div>
+      </section>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
